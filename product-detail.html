@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail - Luxe Beauty</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #ff6b9d;
+            --secondary-color: #ff8fab;
+            --accent-color: #ffc2d4;
+            --dark-color: #2c2c2c;
+            --light-color: #f8f9fa;
+            --text-color: #333;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --gradient: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: #f8f9fa;
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .back-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Product Detail */
+        .product-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .product-detail {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            min-height: 600px;
+        }
+
+        .product-image-section {
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+        }
+
+        .product-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .product-info-section {
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .product-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .product-description {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .product-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 2rem;
+        }
+
+        .quantity-selector {
+            margin-bottom: 2rem;
+        }
+
+        .quantity-label {
+            display: block;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .quantity-btn {
+            width: 45px;
+            height: 45px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .quantity-display {
+            width: 80px;
+            height: 45px;
+            border: 2px solid var(--primary-color);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--dark-color);
+            font-size: 1.2rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            text-decoration: none;
+            min-width: 180px;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .product-features {
+            border-top: 1px solid #eee;
+            padding-top: 2rem;
+        }
+
+        .features-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .features-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features-list li {
+            padding: 0.8rem 0;
+            color: #666;
+            position: relative;
+            padding-left: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .features-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Related Products */
+        .related-products {
+            margin-top: 4rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-info {
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .card-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .product-detail {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .product-image-section {
+                padding: 1rem;
+            }
+            
+            .product-info-section {
+                padding: 2rem 1rem;
+            }
+            
+            .product-title {
+                font-size: 2rem;
+            }
+            
+            .product-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 4rem;
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 4rem;
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">Luxe Beauty</a>
+            <a href="index.html" class="back-btn">
+                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; margin-right: 8px;">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+                Back to Home
+            </a>
+        </div>
+    </nav>
+
+    <!-- Product Detail -->
+    <div class="product-container">
+        <div id="productContent">
+            <div class="loading">Loading product details...</div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="related-products">
+        <div class="product-container">
+            <h2 class="section-title">You Might Also Like</h2>
+            <div class="products-grid" id="relatedProducts">
+                <!-- Related products will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Product data (same as main page)
+        const products = [
+            {
+                id: 1,
+                name: "Radiant Glow Foundation",
+                description: "Full coverage foundation with SPF 30 for a natural, radiant finish",
+                longDescription: "Our signature foundation combines advanced skincare technology with makeup artistry. This lightweight, buildable formula provides flawless coverage while protecting your skin with SPF 30. Infused with hyaluronic acid and vitamin E for hydration and anti-aging benefits.",
+                price: 45.99,
+                image: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&h=600&fit=crop&crop=center",
+                features: ["SPF 30 Protection", "Hyaluronic Acid", "Vitamin E", "Buildable Coverage", "Long-lasting", "Suitable for all skin types"]
+            },
+            {
+                id: 2,
+                name: "Velvet Matte Lipstick",
+                description: "Long-lasting matte lipstick in bold, vibrant colors",
+                longDescription: "Experience the perfect matte finish with our Velvet Matte Lipstick collection. Each shade is carefully formulated to provide intense color payoff that lasts up to 8 hours without drying your lips. The creamy texture glides on smoothly and stays put through meals and drinks.",
+                price: 24.99,
+                image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=600&h=600&fit=crop&crop=center",
+                features: ["8-hour wear", "Non-drying formula", "Intense color payoff", "Creamy texture", "Cruelty-free", "Vegan-friendly"]
+            },
+            {
+                id: 3,
+                name: "Luminous Eye Palette",
+                description: "12-shade eyeshadow palette with shimmer and matte finishes",
+                longDescription: "Create endless eye looks with our comprehensive 12-shade palette. Featuring a perfect balance of shimmer and matte finishes, this palette includes everything from everyday neutrals to bold statement colors. Each shadow is highly pigmented and blends seamlessly for professional results.",
+                price: 52.99,
+                image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=600&h=600&fit=crop&crop=center",
+                features: ["12 highly pigmented shades", "Shimmer & matte finishes", "Long-lasting wear", "Easy to blend", "Professional quality", "Travel-friendly size"]
+            },
+            {
+                id: 4,
+                name: "Precision Eyeliner",
+                description: "Waterproof liquid eyeliner for precise, dramatic lines",
+                longDescription: "Achieve the perfect winged eyeliner with our Precision Eyeliner. The ultra-fine brush tip allows for precise application, while the waterproof formula ensures your look stays perfect all day and night. Perfect for creating both subtle and dramatic eye looks.",
+                price: 19.99,
+                image: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&h=600&fit=crop&crop=center",
+                features: ["Ultra-fine brush tip", "Waterproof formula", "24-hour wear", "Quick-drying", "Smudge-proof", "Intense black color"]
+            },
+            {
+                id: 5,
+                name: "Blush & Bronzer Duo",
+                description: "Perfect duo for contouring and adding natural color",
+                longDescription: "This versatile duo combines a soft, buildable blush with a warm bronzer for the perfect sculpted look. The blush adds a natural flush of color, while the bronzer creates definition and warmth. Both powders are finely milled for smooth, even application.",
+                price: 34.99,
+                image: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=600&h=600&fit=crop&crop=center",
+                features: ["Buildable color", "Finely milled powder", "Long-lasting wear", "Natural finish", "Travel-friendly", "Suitable for all skin tones"]
+            },
+            {
+                id: 6,
+                name: "Hydrating Face Serum",
+                description: "Anti-aging serum with hyaluronic acid and vitamins",
+                longDescription: "Transform your skincare routine with our advanced anti-aging serum. Formulated with a powerful blend of hyaluronic acid, vitamin C, and peptides, this serum deeply hydrates while reducing fine lines and improving skin texture. Lightweight and fast-absorbing for daily use.",
+                price: 67.99,
+                image: "https://images.unsplash.com/photo-1556229010-6c67f9c0d0c3?w=600&h=600&fit=crop&crop=center",
+                features: ["Hyaluronic Acid", "Vitamin C", "Peptides", "Anti-aging", "Fast-absorbing", "Suitable for sensitive skin"]
+            }
+        ];
+
+        let currentProduct = null;
+        let currentQuantity = 1;
+        let currentUser = null; // New: Track current user
+
+        // Get product ID from URL
+        function getProductIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return parseInt(urlParams.get('id')) || 1;
+        }
+
+        // Load product details
+        function loadProductDetails() {
+            const productId = getProductIdFromUrl();
+            currentProduct = products.find(p => p.id === productId);
+            
+            if (!currentProduct) {
+                showError('Product not found');
+                return;
+            }
+
+            renderProductDetails();
+            loadRelatedProducts(productId);
+        }
+
+        // Render product details
+        function renderProductDetails() {
+            const productContent = document.getElementById('productContent');
+            
+            productContent.innerHTML = `
+                <div class="product-detail">
+                    <div class="product-image-section">
+                        <img src="${currentProduct.image}" alt="${currentProduct.name}" class="product-image">
+                    </div>
+                    <div class="product-info-section">
+                        <h1 class="product-title">${currentProduct.name}</h1>
+                        <p class="product-description">${currentProduct.longDescription}</p>
+                        <div class="product-price">$${currentProduct.price.toFixed(2)}</div>
+                        
+                        <div class="quantity-selector">
+                            <label class="quantity-label">Quantity:</label>
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" onclick="updateQuantity(-1)">-</button>
+                                <div class="quantity-display" id="quantityDisplay">${currentQuantity}</div>
+                                <button class="quantity-btn" onclick="updateQuantity(1)">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="product-actions">
+                            <button class="btn btn-primary" onclick="addToCart()">
+                                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; margin-right: 8px;">
+                                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                                </svg>
+                                Add to Cart ($${(currentProduct.price * currentQuantity).toFixed(2)})
+                            </button>
+                            <button class="btn btn-secondary" onclick="addToWishlist()">
+                                <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; margin-right: 8px;">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                                Add to Wishlist
+                            </button>
+                        </div>
+                        
+                        <div class="product-features">
+                            <h3 class="features-title">Product Features</h3>
+                            <ul class="features-list">
+                                ${currentProduct.features.map(feature => `<li>${feature}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update quantity
+        function updateQuantity(change) {
+            currentQuantity = Math.max(1, Math.min(99, currentQuantity + change));
+            document.getElementById('quantityDisplay').textContent = currentQuantity;
+            
+            // Update add to cart button price
+            const addToCartBtn = document.querySelector('.btn-primary');
+            addToCartBtn.innerHTML = `<svg viewBox="0 0 24 24" style="width: 16px; height: 16px; margin-right: 8px;">
+                                        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                                    </svg> Add to Cart ($${(currentProduct.price * currentQuantity).toFixed(2)})`;
+        }
+
+        // Add to cart
+        function addToCart() {
+            if (!currentUser) {
+                if (confirm('Please log in to add items to cart.\n\nWould you like to go to the login page?')) {
+                    window.location.href = 'login.html';
+                }
+                return;
+            }
+
+            // Store in localStorage for now (you can integrate with your cart system later)
+            const cartItem = {
+                id: currentProduct.id,
+                name: currentProduct.name,
+                price: currentProduct.price,
+                image: currentProduct.image,
+                quantity: currentQuantity
+            };
+            
+            let cart = JSON.parse(localStorage.getItem(`luxeBeautyCart_${currentUser.id}`) || '[]');
+            const existingItem = cart.find(item => item.id === currentProduct.id);
+            
+            if (existingItem) {
+                existingItem.quantity += currentQuantity;
+            } else {
+                cart.push(cartItem);
+            }
+            
+            localStorage.setItem(`luxeBeautyCart_${currentUser.id}`, JSON.stringify(cart));
+            
+            // Show success message
+            alert(`${currentQuantity}x ${currentProduct.name} added to cart!`);
+        }
+
+        // Add to wishlist
+        function addToWishlist() {
+            if (!currentUser) {
+                if (confirm('Please log in to add items to wishlist.\n\nWould you like to go to the login page?')) {
+                    window.location.href = 'login.html';
+                }
+                return;
+            }
+
+            let wishlist = JSON.parse(localStorage.getItem(`luxeBeautyWishlist_${currentUser.id}`) || '[]');
+            const existingItem = wishlist.find(item => item.id === currentProduct.id);
+            
+            if (!existingItem) {
+                wishlist.push({
+                    id: currentProduct.id,
+                    name: currentProduct.name,
+                    price: currentProduct.price,
+                    image: currentProduct.image
+                });
+                localStorage.setItem(`luxeBeautyWishlist_${currentUser.id}`, JSON.stringify(wishlist));
+                alert(`${currentProduct.name} added to wishlist!`);
+            } else {
+                alert(`${currentProduct.name} is already in your wishlist!`);
+            }
+        }
+
+        // Load related products
+        function loadRelatedProducts(currentProductId) {
+            const relatedProducts = products.filter(p => p.id !== currentProductId).slice(0, 4);
+            const relatedContainer = document.getElementById('relatedProducts');
+            
+            relatedContainer.innerHTML = relatedProducts.map(product => `
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=${product.id}'">
+                    <div class="card-image">
+                        <img src="${product.image}" alt="${product.name}">
+                    </div>
+                    <div class="card-info">
+                        <h3 class="card-title">${product.name}</h3>
+                        <div class="card-price">$${product.price.toFixed(2)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show error
+        function showError(message) {
+            document.getElementById('productContent').innerHTML = `
+                <div class="error">
+                    <h2>Oops!</h2>
+                    <p>${message}</p>
+                    <a href="index.html" class="btn btn-primary" style="margin-top: 1rem;">Back to Shop</a>
+                </div>
+            `;
+        }
+
+        // Check authentication status
+        function checkAuthStatus() {
+            const user = JSON.parse(localStorage.getItem('luxeBeautyCurrentUser'));
+            if (user) {
+                currentUser = user;
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthStatus();
+            loadProductDetails();
+        });
+    </script>
+</body>
+</html>
