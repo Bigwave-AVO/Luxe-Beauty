@@ -11,7 +11,6 @@
             padding: 0;
             box-sizing: border-box;
         }
-
         :root {
             --primary-color: #ff6b9d;
             --secondary-color: #ff8fab;
@@ -121,6 +120,27 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
         }
 
+        .google-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #db4437;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .google-btn i {
+            margin-right: 0.5rem;
+        }
+
         .auth-links {
             text-align: center;
             margin-top: 1rem;
@@ -180,70 +200,102 @@
             <h1>Welcome Back</h1>
             <p>Sign in to your Luxe Beauty account</p>
         </div>
-        
         <div class="auth-form">
             <div class="error-message" id="errorMessage"></div>
             <div class="success-message" id="successMessage"></div>
-            
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input type="email" id="email" required>
                 </div>
-                
                 <div class="form-group">
                     <label for="password">Password</label>
                     <input type="password" id="password" required>
                 </div>
-                
                 <button type="submit" class="submit-btn">Sign In</button>
             </form>
-            
+            <!-- Google Login Button -->
+            <button type="button" class="google-btn" onclick="handleGoogleLogin()">
+                <i class="fab fa-google"></i> Sign in with Google
+            </button>
             <div class="auth-links">
                 <p>Don't have an account? <a href="register.html">Sign up here</a></p>
-                <p><a href="#" onclick="forgotPassword()">Forgot password?</a></p>
             </div>
         </div>
     </div>
-
     <div class="back-home">
         <a href="index.html">← Back to Home</a>
     </div>
 
-    <script>
-        function handleLogin(event) {
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
+        import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+        // Fixed storageBucket and safe analytics init
+        const firebaseConfig = {
+            apiKey: "AIzaSyAKj0Yqtzi0RtBT26Fv-9m-XOPoXEvUn4o",
+            authDomain: "luxe-beauty-7c6b7.firebaseapp.com",
+            projectId: "luxe-beauty-7c6b7",
+            storageBucket: "luxe-beauty-7c6b7.appspot.com",
+            messagingSenderId: "926857477276",
+            appId: "1:926857477276:web:5524d12af03c0410070159",
+            measurementId: "G-4JLMHVRGB8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try {
+            getAnalytics(app);
+        } catch (e) {
+            console.warn('Analytics not initialized:', e);
+        }
+        const auth = getAuth(app);
+
+        // helper to persist minimal current user for the site pages that read localStorage
+        function persistCurrentUser(user) {
+            if (!user) return;
+            const payload = {
+                id: user.uid,
+                name: user.displayName || (user.email ? user.email.split('@')[0] : ''),
+                email: user.email || ''
+            };
+            localStorage.setItem('luxeBeautyCurrentUser', JSON.stringify(payload));
+        }
+
+        window.handleLogin = async function(event) {
             event.preventDefault();
-            
-            const email = document.getElementById('email').value;
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
-            
-            // Get stored users
-            const users = JSON.parse(localStorage.getItem('luxeBeautyUsers') || '[]');
-            const user = users.find(u => u.email === email && u.password === password);
-            
-            if (user) {
-                // Store user session
-                localStorage.setItem('luxeBeautyCurrentUser', JSON.stringify({
-                    id: user.id,
-                    email: user.email,
-                    name: user.name
-                }));
-                
+            try {
+                const userCred = await signInWithEmailAndPassword(auth, email, password);
+                persistCurrentUser(userCred.user);
                 showMessage('success', 'Login successful! Redirecting...');
-                
-                // Redirect to main page
                 setTimeout(() => {
                     window.location.href = 'index.html';
-                }, 1500);
-            } else {
-                showMessage('error', 'Invalid email or password');
+                }, 1000);
+            } catch (error) {
+                showMessage('error', error.message);
             }
-        }
-        
-        function showMessage(type, message) {
+        };
+
+        window.handleGoogleLogin = async function() {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                // store minimal user for index/product pages
+                persistCurrentUser(result.user);
+                showMessage('success', 'Signed in with Google! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        };
+
+        window.showMessage = function(type, message) {
             const errorDiv = document.getElementById('errorMessage');
             const successDiv = document.getElementById('successMessage');
-            
             if (type === 'error') {
                 errorDiv.textContent = message;
                 errorDiv.style.display = 'block';
@@ -253,16 +305,7 @@
                 successDiv.style.display = 'block';
                 errorDiv.style.display = 'none';
             }
-        }
-        
-        function forgotPassword() {
-            alert('Password reset functionality coming soon! For now, please contact support.');
-        }
-        
-        // Check if user is already logged in
-        if (localStorage.getItem('luxeBeautyCurrentUser')) {
-            window.location.href = 'index.html';
-        }
+        };
     </script>
 </body>
 </html>

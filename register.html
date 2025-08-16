@@ -6,11 +6,7 @@
     <title>Sign Up - Luxe Beauty</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin:0; padding:0; box-sizing:border-box; }
 
         :root {
             --primary-color: #ff6b9d;
@@ -121,6 +117,28 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
         }
 
+        .google-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #fff;
+            color: #333;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .google-btn i {
+            margin-right: 8px;
+            color: #db4437;
+        }
+
         .auth-links {
             text-align: center;
             margin-top: 1rem;
@@ -172,30 +190,6 @@
         .back-home a:hover {
             text-decoration: underline;
         }
-
-        /* Social icon sizing */
-        .social-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            line-height: 0;
-            box-sizing: border-box;
-        }
-        .social-link img,
-        .social-link svg {
-            width: 22px;
-            height: 22px;
-            display: block;
-        }
-
-        /* Make header icons a bit smaller */
-        .icon-btn svg {
-            width: 18px;
-            height: 18px;
-        }
     </style>
 </head>
 <body>
@@ -233,6 +227,11 @@
                 <button type="submit" class="submit-btn">Create Account</button>
             </form>
             
+            <!-- Google Sign Up Button -->
+            <button type="button" class="google-btn" onclick="handleGoogleSignUp()">
+                <i class="fab fa-google"></i> Sign up with Google
+            </button>
+            
             <div class="auth-links">
                 <p>Already have an account? <a href="login.html">Sign in here</a></p>
             </div>
@@ -243,59 +242,89 @@
         <a href="index.html">← Back to Home</a>
     </div>
 
-    <script>
-        function handleRegister(event) {
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
+        import { getAuth, createUserWithEmailAndPassword, updateProfile, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAKj0Yqtzi0RtBT26Fv-9m-XOPoXEvUn4o",
+            authDomain: "luxe-beauty-7c6b7.firebaseapp.com",
+            projectId: "luxe-beauty-7c6b7",
+            storageBucket: "luxe-beauty-7c6b7.appspot.com",
+            messagingSenderId: "926857477276",
+            appId: "1:926857477276:web:5524d12af03c0410070159",
+            measurementId: "G-4JLMHVRGB8"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        try { getAnalytics(app); } catch (e) { console.warn('Analytics init skipped:', e); }
+        const auth = getAuth(app);
+
+        // persist minimal user for pages that read localStorage
+        function persistCurrentUser(user) {
+            if (!user) return;
+            const payload = {
+                id: user.uid,
+                name: user.displayName || (user.email ? user.email.split('@')[0] : ''),
+                email: user.email || ''
+            };
+            localStorage.setItem('luxeBeautyCurrentUser', JSON.stringify(payload));
+        }
+
+        // Handle registration with email/password
+        window.handleRegister = async function(event) {
             event.preventDefault();
-            
-            const name = document.getElementById('name').value;
-            const email = document.getElementById('email').value;
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const confirmPassword = document.getElementById('confirmPassword').value;
-            
-            // Validation
+
             if (password !== confirmPassword) {
                 showMessage('error', 'Passwords do not match');
                 return;
             }
-            
             if (password.length < 6) {
                 showMessage('error', 'Password must be at least 6 characters');
                 return;
             }
-            
-            // Get existing users
-            const users = JSON.parse(localStorage.getItem('luxeBeautyUsers') || '[]');
-            
-            // Check if email already exists
-            if (users.find(u => u.email === email)) {
-                showMessage('error', 'Email already registered');
-                return;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(userCredential.user, { displayName: name });
+                // persist user for index/product pages
+                persistCurrentUser(userCredential.user);
+                showMessage('success', 'Account created! Redirecting to site...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                showMessage('error', error.message);
             }
-            
-            // Create new user
-            const newUser = {
-                id: Date.now(),
-                name: name,
-                email: email,
-                password: password,
-                createdAt: new Date().toISOString()
-            };
-            
-            users.push(newUser);
-            localStorage.setItem('luxeBeautyUsers', JSON.stringify(users));
-            
-            showMessage('success', 'Account created successfully! Redirecting to login...');
-            
-            // Redirect to login page
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 2000);
         }
-        
-        function showMessage(type, message) {
+
+        // Google sign up
+        window.handleGoogleSignUp = async function() {
+            const provider = new GoogleAuthProvider();
+            try {
+                const result = await signInWithPopup(auth, provider);
+                persistCurrentUser(result.user);
+                showMessage('success', 'Signed up with Google! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        window.showMessage = function(type, message) {
             const errorDiv = document.getElementById('errorMessage');
             const successDiv = document.getElementById('successMessage');
-            
             if (type === 'error') {
                 errorDiv.textContent = message;
                 errorDiv.style.display = 'block';
@@ -305,11 +334,6 @@
                 successDiv.style.display = 'block';
                 errorDiv.style.display = 'none';
             }
-        }
-        
-        // Check if user is already logged in
-        if (localStorage.getItem('luxeBeautyCurrentUser')) {
-            window.location.href = 'index.html';
         }
     </script>
 </body>

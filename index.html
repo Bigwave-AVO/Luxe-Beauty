@@ -1641,7 +1641,7 @@
             totalAmount.textContent = `Total: $${total.toFixed(2)}`;
         }
 
-        // Wishlist functions - only work when logged in
+       
         function toggleWishlist(productId) {
             const product = products.find(p => p.id === productId);
             const existingIndex = wishlist.findIndex(item => item.id === productId);
