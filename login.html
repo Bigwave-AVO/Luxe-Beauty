@@ -215,7 +215,7 @@
                 <button type="submit" class="submit-btn">Sign In</button>
             </form>
             <!-- Google Login Button -->
-            <button type="button" class="google-btn" onclick="handleGoogleLogin()">
+            <button id="googleBtn" type="button" class="google-btn" onclick="handleGoogleLogin()">
                 <i class="fab fa-google"></i> Sign in with Google
             </button>
             <div class="auth-links">
@@ -232,7 +232,6 @@
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-analytics.js";
         import { getAuth, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
-        // Fixed storageBucket and safe analytics init
         const firebaseConfig = {
             apiKey: "AIzaSyAKj0Yqtzi0RtBT26Fv-9m-XOPoXEvUn4o",
             authDomain: "luxe-beauty-7c6b7.firebaseapp.com",
@@ -244,14 +243,10 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        try {
-            getAnalytics(app);
-        } catch (e) {
-            console.warn('Analytics not initialized:', e);
-        }
+        try { getAnalytics(app); } catch (e) { console.warn('Analytics not initialized:', e); }
         const auth = getAuth(app);
 
-        // helper to persist minimal current user for the site pages that read localStorage
+        // persist minimal current user for the site pages that read localStorage
         function persistCurrentUser(user) {
             if (!user) return;
             const payload = {
@@ -270,26 +265,40 @@
                 const userCred = await signInWithEmailAndPassword(auth, email, password);
                 persistCurrentUser(userCred.user);
                 showMessage('success', 'Login successful! Redirecting...');
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 1000);
+                setTimeout(() => { window.location.href = 'index.html'; }, 1000);
             } catch (error) {
                 showMessage('error', error.message);
             }
         };
 
+        // Prevent multiple popups and disable button while signing in
+        let googleSignInInProgress = false;
         window.handleGoogleLogin = async function() {
+            if (googleSignInInProgress) return;
+            googleSignInInProgress = true;
+            const btn = document.getElementById('googleBtn');
+            if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; cursor = btn.style.cursor = 'wait'; }
+
             const provider = new GoogleAuthProvider();
             try {
                 const result = await signInWithPopup(auth, provider);
-                // store minimal user for index/product pages
                 persistCurrentUser(result.user);
                 showMessage('success', 'Signed in with Google! Redirecting...');
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 1000);
+                setTimeout(() => { window.location.href = 'index.html'; }, 1000);
             } catch (error) {
-                showMessage('error', error.message);
+                // clearer handling for popup-related errors
+                if (error.code === 'auth/cancelled-popup-request') {
+                    showMessage('error', 'Sign-in already in progress. Wait a moment and try again.');
+                } else if (error.code === 'auth/popup-blocked') {
+                    showMessage('error', 'Popup blocked by the browser. Allow popups or try another browser.');
+                } else if (error.code === 'auth/popup-closed-by-user') {
+                    showMessage('error', 'Popup closed before completing sign-in.');
+                } else {
+                    showMessage('error', error.message);
+                }
+            } finally {
+                googleSignInInProgress = false;
+                if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
             }
         };
 
@@ -297,13 +306,9 @@
             const errorDiv = document.getElementById('errorMessage');
             const successDiv = document.getElementById('successMessage');
             if (type === 'error') {
-                errorDiv.textContent = message;
-                errorDiv.style.display = 'block';
-                successDiv.style.display = 'none';
+                errorDiv.textContent = message; errorDiv.style.display = 'block'; successDiv.style.display = 'none';
             } else {
-                successDiv.textContent = message;
-                successDiv.style.display = 'block';
-                errorDiv.style.display = 'none';
+                successDiv.textContent = message; successDiv.style.display = 'block'; errorDiv.style.display = 'none';
             }
         };
     </script>
